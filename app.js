@@ -15,8 +15,8 @@
     toast.timer = setTimeout(() => el.classList.remove('visible'), 2800);
   }
   function persist() {
-    try { localStorage.setItem(KEY, JSON.stringify(data)); }
-    catch { toast('Browser storage is unavailable; changes may not persist.', true); }
+    try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+    catch { toast('Browser storage is unavailable; changes may not persist.', true); return false; }
   }
   function render() {
     const low = Inventory.lowStockProducts(data.products);
@@ -39,10 +39,10 @@
     try {
       const fields = Object.fromEntries(new FormData(form));
       data.products = Inventory.addProduct(data.products, fields, crypto.randomUUID());
-      persist(); render(); form.reset();
+      const saved = persist(); render(); form.reset();
       form.elements.quantity.value = '0'; form.elements.reorderLevel.value = '5'; form.elements.price.value = '0';
       document.querySelector('#product-message').textContent = '';
-      toast('Product added to your catalog.');
+      if (saved) toast('Product added to your catalog.');
     } catch (error) { document.querySelector('#product-message').textContent = error.message; }
   });
   document.querySelector('#movement-form').addEventListener('submit', (event) => {
@@ -51,9 +51,9 @@
     const fields = Object.fromEntries(new FormData(form));
     try {
       const result = Inventory.recordMovement(data.products, data.transactions, fields.productId, fields.type, fields.quantity, crypto.randomUUID(), new Date().toISOString());
-      data = result; persist(); render(); form.elements.quantity.value = '1';
+      data = result; const saved = persist(); render(); form.elements.quantity.value = '1';
       document.querySelector('#movement-message').textContent = '';
-      toast(fields.type === 'delivery' ? 'Delivery recorded.' : 'Sale recorded.');
+      if (saved) toast(fields.type === 'delivery' ? 'Delivery recorded.' : 'Sale recorded.');
     } catch (error) { document.querySelector('#movement-message').textContent = error.message; }
   });
   search.addEventListener('input', render);
