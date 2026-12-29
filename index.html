@@ -1,9 +1,55 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stockroom — Inventory Manager</title><link rel="stylesheet" href="styles.css"><script src="inventory.js" defer></script><script src="app.js" defer></script></head>
-<body><aside class="sidebar"><a class="brand" href="#">S &nbsp; stockroom</a><nav><a href="#overview">Overview</a><a href="#products">Products</a><a href="#movement">Stock movement</a></nav><p>LOCAL-FIRST<br>Your inventory stays in this browser.</p></aside>
-<main><header><p class="eyebrow">INVENTORY / OVERVIEW</p><h1>Good day. Here’s your stock.</h1><span id="today"></span></header>
-<section class="metrics" id="overview"><article><small>PRODUCTS</small><strong id="product-count">0</strong></article><article><small>UNITS IN STOCK</small><strong id="unit-count">0</strong></article><article><small>LOW STOCK</small><strong id="low-count">0</strong></article></section>
-<section class="content-grid"><div class="panel" id="products"><div class="panel-title"><h2>Products</h2><input id="product-search" type="search" placeholder="Search products" aria-label="Search products"></div><div class="table-scroll"><table><thead><tr><th>PRODUCT</th><th>SKU</th><th>IN STOCK</th><th>REORDER AT</th><th>STATUS</th></tr></thead><tbody id="product-rows"></tbody></table></div><p id="no-products" class="empty" hidden>No products yet. Add your first product to get started.</p><p id="no-results" class="empty" hidden>No products match your search.</p></div>
-<div class="side-panels"><section class="panel"><h2>Add product</h2><form id="product-form"><label>Product name<input name="name" required maxlength="70" placeholder="e.g. Ceramic mug"></label><div class="form-row"><label>SKU<input name="sku" required maxlength="24" placeholder="MUG-01"></label><label>Starting stock<input name="quantity" type="number" min="0" step="1" value="0" required></label></div><div class="form-row"><label>Reorder threshold<input name="reorderLevel" type="number" min="0" step="1" value="5" required></label><label>Unit price<input name="price" type="number" min="0" step="0.01" value="0" required></label></div><button class="primary">Add product</button><p id="product-message" class="message" aria-live="polite"></p></form></section>
-<section class="panel" id="movement"><h2>Record movement</h2><form id="movement-form"><label>Product<select name="productId" id="movement-product" required><option value="">Select a product</option></select></label><div class="form-row"><label>Type<select name="type"><option value="delivery">Delivery / restock</option><option value="sale">Sale</option></select></label><label>Quantity<input name="quantity" type="number" min="1" step="1" value="1" required></label></div><button class="secondary">Save movement</button><p id="movement-message" class="message" aria-live="polite"></p></form></section></div></section>
-<section class="panel activity-panel"><h2>Stock activity <small>Most recent first</small></h2><div id="activity-list"></div><p id="no-activity" class="empty" hidden>Movements will appear here as they’re recorded.</p></section><div id="toast" role="status" aria-live="polite"></div></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A stock book for a small shop: sizes, sales, restocks, profit and reorder lists. Your data stays in your browser.">
+  <title>Stockroom</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='4' width='26' height='24' rx='2' fill='%23f4c430' stroke='%231d1b16' stroke-width='2'/%3E%3Cpath d='M8 11h16M8 16h10M8 21h13' stroke='%231d1b16' stroke-width='2.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="stockroom-core.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+  <div class="shell">
+    <aside class="side" aria-label="Sections">
+      <a class="brand" href="#/">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="2" class="mark-fill"/><path d="M8 11h16M8 16h10M8 21h13" class="mark-line"/></svg>
+        <span>Stockroom</span>
+      </a>
+      <nav class="side-nav" aria-label="Main">
+        <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+        <a href="#/products" data-tab="products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3H3zM5 10h14v10H5zM9 14h6"/></svg>Products</a>
+        <a href="#/record" data-tab="record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Record</a>
+        <a href="#/reports" data-tab="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</a>
+        <a href="#/more" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>More</a>
+      </nav>
+      <p class="side-note">Your data is saved only in this browser on this device.</p>
+    </aside>
+
+    <div class="page">
+      <header class="top">
+        <a class="brand brand-small" href="#/">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="2" class="mark-fill"/><path d="M8 11h16M8 16h10M8 21h13" class="mark-line"/></svg>
+          <span>Stockroom</span>
+        </a>
+        <button type="button" class="theme-btn" id="theme-btn" data-action="toggle-theme" aria-pressed="false">Dark mode</button>
+      </header>
+      <main id="app" tabindex="-1">
+        <p class="loading">Loading your shop...</p>
+      </main>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a>
+    <a href="#/products" data-tab="products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3H3zM5 10h14v10H5zM9 14h6"/></svg><span>Products</span></a>
+    <a href="#/record" data-tab="record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Record</span></a>
+    <a href="#/reports" data-tab="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports</span></a>
+    <a href="#/more" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg><span>More</span></a>
+  </nav>
+  <div id="live" class="visually-hidden" role="status"></div>
+</body>
+</html>
