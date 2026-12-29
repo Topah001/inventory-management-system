@@ -25,7 +25,7 @@
     document.querySelector('#low-count').textContent = low.length;
     const term = search.value.trim().toLowerCase();
     const visible = data.products.filter((p) => `${p.name} ${p.sku}`.toLowerCase().includes(term));
-    rows.innerHTML = visible.map((p) => `<tr><td><strong>${safe(p.name)}</strong><small>$${p.price.toFixed(2)} / unit</small></td><td>${safe(p.sku)}</td><td>${p.quantity}</td><td>${p.reorderLevel}</td><td><span class="badge ${p.quantity <= p.reorderLevel ? 'low' : 'ok'}">${p.quantity <= p.reorderLevel ? 'Reorder' : 'In stock'}</span></td></tr>`).join('');
+    rows.innerHTML = visible.map((p) => `<tr><td><strong>${safe(p.name)}</strong><small>KES ${p.price.toFixed(2)} / unit</small></td><td>${safe(p.sku)}</td><td>${p.quantity}</td><td>${p.reorderLevel}</td><td><span class="badge ${p.quantity <= p.reorderLevel ? 'low' : 'ok'}">${p.quantity <= p.reorderLevel ? 'Reorder' : 'In stock'}</span></td></tr>`).join('');
     document.querySelector('#no-products').hidden = data.products.length > 0;
     document.querySelector('#no-results').hidden = data.products.length === 0 || visible.length > 0;
     selector.innerHTML = '<option value="">Select a product</option>' + data.products.map((p) => `<option value="${safe(p.id)}">${safe(p.name)} (${p.quantity} in stock)</option>`).join('');
